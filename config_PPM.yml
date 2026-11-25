@@ -45,6 +45,8 @@ hardware:
   detectors:
   - LOCI_DETECTOR_TELEDYNE_001
   - LOCI_DETECTOR_JAI_001
+  camera_orientation:
+    LOCI_DETECTOR_JAI_001: NORMAL
 stage:
   stage_id: LOCI_STAGE_PRIOR_001
   # Stage polarity: which stage axes move opposite to the visual convention for a
@@ -166,7 +168,7 @@ stage:
         aperture_right_x_um: -60207
         slide_top_y_um: 32441
         slide_bottom_y_um: -40207
-        aperture_height_mm: 55.0
+        aperture_height_mm: 75.0
         slide_width_mm: 25
         slide_height_mm: 75
         slide_spacing_mm: 30.0

@@ -6,27 +6,27 @@ calibration_targets:
     crossed: 125.0
     default: 180.0
   background_exposures:
-    last_calibrated: '2026-11-12T15:21:48.402288'
+    last_calibrated: '2026-11-20T15:37:47.962382'
     modality: ppm
     objective: LOCI_OBJECTIVE_OLYMPUS_20X_POL_001
     detector: LOCI_DETECTOR_JAI_001
     angles:
       positive:
         angle_degrees: 7.0
-        exposure_ms: 5.33
-        achieved_intensity: 130.0
+        exposure_ms: 5.32
+        achieved_intensity: 131.0
       negative:
         angle_degrees: -7.0
-        exposure_ms: 5.57
-        achieved_intensity: 129.0
+        exposure_ms: 5.5
+        achieved_intensity: 130.0
       crossed:
         angle_degrees: 0.0
-        exposure_ms: 18.37
+        exposure_ms: 17.73
         achieved_intensity: 133.0
       uncrossed:
         angle_degrees: 90.0
         exposure_ms: 0.32
-        achieved_intensity: 220.0
+        achieved_intensity: 221.0
 background_correction:
   base_folder: D:/2025QPSC/data/background_tiles
   ppm:
@@ -244,20 +244,20 @@ imaging_profiles:
             g: 0.32
             b: 0.94
           negative:
-            all: 5.57
-            r: 2.36
-            g: 5.57
-            b: 10.04
+            all: 5.5
+            r: 2.34
+            g: 5.5
+            b: 9.97
           crossed:
-            all: 18.37
-            r: 10.05
-            g: 18.37
-            b: 18.75
+            all: 17.73
+            r: 9.73
+            g: 17.73
+            b: 18.11
           positive:
-            all: 5.33
+            all: 5.32
             r: 3.17
-            g: 5.33
-            b: 13.35
+            g: 5.32
+            b: 13.08
         gains:
           uncrossed:
             unified_gain: 1.0
@@ -279,7 +279,7 @@ imaging_profiles:
             analog_red: 1.0
             analog_blue: 4.0
             wb_method: manual_ppm
-        wb_last_modified: '2026-11-12T15:21:15.767137'
+        wb_last_modified: '2026-11-20T15:35:32.215463'
         simple_wb:
           last_calibrated: '2026-09-07T11:15:14.589616'
           base_angle: uncrossed
