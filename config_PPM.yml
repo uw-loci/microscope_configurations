@@ -85,7 +85,7 @@ stage:
       low: -50072 #-39000
       high: 25826 #34000
     z_um:
-      low: -320
+      low: -350
       high: 400
   # XY motion profile: the values the Prior XYStage is held at all session.
   #
@@ -221,10 +221,10 @@ stage:
         # Values below are placeholders (22mm square near the prior well center) --
         # recapture per dish.
         coverslip_size_mm: 22
-        coverslip_c1_x_um: -14336
-        coverslip_c1_y_um: -11562
-        coverslip_c2_x_um: 7664
-        coverslip_c2_y_um: -11562
+        coverslip_c1_x_um: 5261
+        coverslip_c1_y_um: 36441
+        coverslip_c2_x_um: -19498
+        coverslip_c2_y_um: 36441
         coverslip_c3_x_um: 7664
         coverslip_c3_y_um: 10438
         coverslip_c4_x_um: -14336
@@ -237,6 +237,8 @@ stage:
           shape: circle
           label: Well (14mm)
           well_diameter_mm: 14
+        safe_z_um: -259.6
+        z_limit_um: 0
   streaming_af:
     enabled: true
     speed_property: MaxSpeed

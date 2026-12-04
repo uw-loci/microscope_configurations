@@ -6,27 +6,27 @@ calibration_targets:
     crossed: 125.0
     default: 180.0
   background_exposures:
-    last_calibrated: '2026-11-20T15:37:47.962382'
+    last_calibrated: '2026-12-04T13:37:40.722304'
     modality: ppm
     objective: LOCI_OBJECTIVE_OLYMPUS_20X_POL_001
     detector: LOCI_DETECTOR_JAI_001
     angles:
       positive:
         angle_degrees: 7.0
-        exposure_ms: 5.32
-        achieved_intensity: 131.0
+        exposure_ms: 14.52
+        achieved_intensity: 130.0
       negative:
         angle_degrees: -7.0
-        exposure_ms: 5.5
+        exposure_ms: 20.38
         achieved_intensity: 130.0
       crossed:
         angle_degrees: 0.0
-        exposure_ms: 17.73
-        achieved_intensity: 133.0
+        exposure_ms: 48.88
+        achieved_intensity: 130.0
       uncrossed:
         angle_degrees: 90.0
-        exposure_ms: 0.32
-        achieved_intensity: 221.0
+        exposure_ms: 1.52
+        achieved_intensity: 218.0
 background_correction:
   base_folder: D:/2025QPSC/data/background_tiles
   ppm:
@@ -239,25 +239,25 @@ imaging_profiles:
           calibrate_black_level: true
         exposures_ms:
           uncrossed:
-            all: 0.32
-            r: 0.15
-            g: 0.32
-            b: 0.94
+            all: 1.52
+            r: 0.66
+            g: 1.52
+            b: 4.56
           negative:
-            all: 5.5
-            r: 2.34
-            g: 5.5
-            b: 9.97
+            all: 20.38
+            r: 8.02
+            g: 20.38
+            b: 34.04
           crossed:
-            all: 17.73
-            r: 9.73
-            g: 17.73
-            b: 18.11
+            all: 48.88
+            r: 26.36
+            g: 48.88
+            b: 50.78
           positive:
-            all: 5.32
-            r: 3.17
-            g: 5.32
-            b: 13.08
+            all: 14.52
+            r: 8.01
+            g: 14.52
+            b: 38.69
         gains:
           uncrossed:
             unified_gain: 1.0
@@ -265,21 +265,21 @@ imaging_profiles:
             analog_blue: 4.0
             wb_method: manual_ppm
           negative:
-            unified_gain: 2.0
+            unified_gain: 2.579
             analog_red: 1.0
             analog_blue: 4.0
             wb_method: manual_ppm
           crossed:
-            unified_gain: 3.0
+            unified_gain: 4.397
             analog_red: 1.0
             analog_blue: 4.0
             wb_method: manual_ppm
           positive:
-            unified_gain: 2.0
+            unified_gain: 3.224
             analog_red: 1.0
             analog_blue: 4.0
             wb_method: manual_ppm
-        wb_last_modified: '2026-11-20T15:35:32.215463'
+        wb_last_modified: '2026-12-04T13:34:31.931321'
         simple_wb:
           last_calibrated: '2026-09-07T11:15:14.589616'
           base_angle: uncrossed
