@@ -72,10 +72,10 @@ modalities:
       # Black level and LC calibration are measured per camera.
       per_detector:
         LCPS_DETECTOR_HAMAMATSU_FLASH_001:
-          black_level: 49
-          lc_calibrated_at: '2026-11-20T16:12:22'
-          lc_extinction_ratio: 263.5
-          lc_calibration_file: 'C:\qpsc-extension\data\MH_384\calibrations\lcpolscope\lc_calibration_20261120_161222.json'
+          black_level: 48
+          lc_calibrated_at: '2026-12-04T00:40:37'
+          lc_extinction_ratio: 268.3
+          lc_calibration_file: 'C:\qpsc-extension\data\MH_384\calibrations\lcpolscope\lc_calibration_20261204_004037.json'
         LCPS_DETECTOR_FLIR_ORYX_001:
           black_level: 99
           lc_calibrated_at: '2026-10-26T18:01:14'
@@ -109,10 +109,10 @@ modalities:
             value: 549.0
           - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
-            value: 0.2553
+            value: 0.2567
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
-            value: 0.5077
+            value: 0.5102
         LCPS_DETECTOR_FLIR_ORYX_001:
           exposure_ms: 30
           device_properties:
@@ -145,10 +145,10 @@ modalities:
             value: 549.0
           - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
-            value: 0.2053
+            value: 0.2067
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
-            value: 0.5077
+            value: 0.5102
         LCPS_DETECTOR_FLIR_ORYX_001:
           exposure_ms: 30
           device_properties:
@@ -181,10 +181,10 @@ modalities:
             value: 549.0
           - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
-            value: 0.2553
+            value: 0.2567
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
-            value: 0.5564
+            value: 0.5598
         LCPS_DETECTOR_FLIR_ORYX_001:
           exposure_ms: 30
           device_properties:
@@ -217,10 +217,10 @@ modalities:
             value: 549.0
           - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
-            value: 0.309
+            value: 0.3114
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
-            value: 0.5077
+            value: 0.5102
         LCPS_DETECTOR_FLIR_ORYX_001:
           exposure_ms: 30
           device_properties:
@@ -253,10 +253,10 @@ modalities:
             value: 549.0
           - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
-            value: 0.2553
+            value: 0.2567
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
-            value: 0.4612
+            value: 0.463
         LCPS_DETECTOR_FLIR_ORYX_001:
           exposure_ms: 30
           device_properties:
@@ -326,14 +326,14 @@ stage:
   # Micro-Manager coordinates. QPSC refuses moves outside them.
   limits:
     x_um:
-      low: -37200
-      high: 37800
+      low: 22200
+      high: -52800
     y_um:
       low: -9000
       high: 17000
     z_um:
-      low: -200
-      high: 500
+      low: -800
+      high: -300
   # Off: ASI speed behavior unmeasured. Set by Re-probe Stage AF, not by hand.
   streaming_af:
     enabled: false
