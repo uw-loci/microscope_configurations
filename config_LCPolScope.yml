@@ -117,6 +117,9 @@ modalities:
           exposure_ms: 30
           device_properties:
           - device: MeadowlarkLC
+            property: Wavelength
+            value: 549.0
+          - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
             value: 0.2504
           - device: MeadowlarkLC
@@ -152,6 +155,9 @@ modalities:
         LCPS_DETECTOR_FLIR_ORYX_001:
           exposure_ms: 30
           device_properties:
+          - device: MeadowlarkLC
+            property: Wavelength
+            value: 549.0
           - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
             value: 0.2204
@@ -189,6 +195,9 @@ modalities:
           exposure_ms: 30
           device_properties:
           - device: MeadowlarkLC
+            property: Wavelength
+            value: 549.0
+          - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
             value: 0.2504
           - device: MeadowlarkLC
@@ -225,6 +234,9 @@ modalities:
           exposure_ms: 30
           device_properties:
           - device: MeadowlarkLC
+            property: Wavelength
+            value: 549.0
+          - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
             value: 0.2804
           - device: MeadowlarkLC
@@ -260,6 +272,9 @@ modalities:
         LCPS_DETECTOR_FLIR_ORYX_001:
           exposure_ms: 30
           device_properties:
+          - device: MeadowlarkLC
+            property: Wavelength
+            value: 549.0
           - device: MeadowlarkLC
             property: Retardance LC-A [in waves]
             value: 0.2504
