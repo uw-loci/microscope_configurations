@@ -151,7 +151,7 @@ autofocus_settings:
   sweep_range_um: 12.0
   sweep_n_steps: 12
   edge_retries: 3
-  gap_index_multiplier: 3
+  gap_index_multiplier: 4
   gap_spatial_multiplier: 0.5
   p98_p2_fallback_enabled: true
 - objective: LOCI_OBJECTIVE_OLYMPUS_40X_POL_001

@@ -237,8 +237,8 @@ stage:
           shape: circle
           label: Well (14mm)
           well_diameter_mm: 14
-        safe_z_um: -259.6
-        z_limit_um: 0
+        safe_z_um: 0
+        z_limit_um: -259.6
   streaming_af:
     enabled: true
     speed_property: MaxSpeed
