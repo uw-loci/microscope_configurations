@@ -482,12 +482,36 @@ def _flow_style_per_detector_lines(path: Path) -> List[Tuple[int, str]]:
 # ---------------------------------------------------------------- driver
 
 
+def check_background_methods(repo: Path, name: str, report: Report) -> None:
+    """Every background_correction.<modality>.method in the scope's imageprocessing file is 'divide'.
+
+    QPSC refuses any other value before an acquisition is sent ('subtract' was removed and
+    'none' is not a method); to turn correction off, set that modality's enabled: false.
+    """
+    ip_name = companion(name, "imageprocessing")
+    path = repo / ip_name
+    if not path.exists():
+        return
+    section = (load_yaml(path) or {}).get("background_correction") or {}
+    for modality, entry in section.items():
+        if not isinstance(entry, dict) or "method" not in entry:
+            continue
+        method = entry.get("method")
+        if method is not None and method != "divide":
+            report.error(
+                ip_name,
+                f"background_correction.{modality}.method is {method!r}: the only method is 'divide'."
+                f" Set it to divide; to turn correction off use enabled: false.",
+            )
+
+
 def run(repo: Path = REPO) -> Report:
     report = Report()
     for name in scope_configs(repo):
         config = check_structure(repo, name, report)
         if config is not None:
             check_against_mm(repo, name, config, report)
+        check_background_methods(repo, name, report)
     return report
 
 

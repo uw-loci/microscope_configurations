@@ -2,10 +2,12 @@ background_correction:
   base_folder: C:/qpsc-extension/data/background_tiles
   lcpolscope:
     enabled: true
-    method: none
+    # LC-PolScope tiles are never divided by the background: it goes into the reconstruction
+    # (Stokes space) whatever this says. 'divide' is the only method QPSC sends; 'none' is refused.
+    method: divide
   brightfield:
     enabled: false
-    method: none
+    method: divide
 imaging_profiles:
   lcpolscope:
     LCPS_OBJECTIVE_20X_POL_001:

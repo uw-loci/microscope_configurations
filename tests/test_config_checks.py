@@ -211,3 +211,9 @@ def test_mmcfg_parses_groups_and_pixel_presets():
     assert mm.core_camera == "Flash4"
     assert mm.preset("Objective", "20x") == [("Objective", "Label", "20x")]
     assert mm.pixel_size_for(mm.preset("Objective", "20x")) == [("20x", 0.2695)]
+
+
+def test_a_background_method_other_than_divide_is_caught(repo):
+    edit(repo / "imageprocessing_PPM.yml", "    method: divide\n  brightfield:", "    method: none\n  brightfield:")
+    found = errors(repo)
+    assert any("background_correction.ppm.method" in e and "'none'" in e for e in found), found
