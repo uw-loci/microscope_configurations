@@ -5,7 +5,7 @@
 #
 # OBJECTIVE FIELDS:
 #   n_steps              -- Z positions sampled for the standard sweep
-#   search_range_um      -- total Z range searched in micrometres
+#   search_range_um      -- total Z range searched in micrometers
 #   interp_strength      -- interpolation density factor (typical 50-200)
 #   interp_kind          -- 'linear', 'quadratic', or 'cubic'
 #   sweep_range_um       -- in-acquisition drift-check Z range (default 10)
@@ -78,6 +78,15 @@
 #   tenenbaum_gradient -> tenengrad
 
 schema_version: 2
+
+# Acquisition Z band (see autofocus_PPM.yml): not set on this scope because no slide tilt has
+# been measured here. Without it the band is off and the server logs that it is. Measure a
+# few focus-surface fits (QPSC logs "Saved plane focus surface ... tilt X um/mm"), then fill in:
+# z_band:
+#   tissue_height_um: 3.0
+#   min_prediction_error_um: 1.0
+#   plane_min_spread_um: 500.0
+#   max_slide_tilt_um_per_mm: <largest well-fitted tilt measured on this scope>
 
 autofocus_settings:
 - objective: LCPS_OBJECTIVE_20X_POL_001

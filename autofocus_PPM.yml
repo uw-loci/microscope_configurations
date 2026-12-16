@@ -5,7 +5,7 @@
 #
 # OBJECTIVE FIELDS:
 #   n_steps              -- Z positions sampled for the standard sweep
-#   search_range_um      -- total Z range searched in micrometres
+#   search_range_um      -- total Z range searched in micrometers
 #   interp_strength      -- interpolation density factor (typical 50-200)
 #   interp_kind          -- 'linear', 'quadratic', or 'cubic'
 #   sweep_range_um       -- in-acquisition drift-check Z range (default 10)
@@ -78,6 +78,25 @@
 #   tenenbaum_gradient -> tenengrad
 
 schema_version: 2
+# Acquisition Z band: during an acquisition every autofocus stays within
+#   predicted Z +/- (search_range_um + 2 x prediction error + tissue_height_um)
+# where the prediction comes from the slide's setup focus points (a plane through them, or
+# the nearest one). Missing or invalid -> the band is off for the run and the server logs why.
+z_band:
+  # Section height variation off the reference plane, um. Same value as the in-run focus
+  # surface's inlier band.
+  tissue_height_um: 3.0
+  # Smallest one-sigma error claimed for a prediction, um: a 3-point plane fits exactly, so
+  # its fit alone cannot say how repeatable focus is.
+  min_prediction_error_um: 1.0
+  # A plane is fitted only when the points spread at least this far (RMS, um) across their
+  # narrowest direction; otherwise the nearest point predicts.
+  plane_min_spread_um: 500.0
+  # Slope allowed per mm of distance from the nearest point, um/mm. Measured slide tilts in
+  # QPSC logs (focus-surface fits, 2026-11 to 2026-12): 2.6 (gLiver_L006), 3.5-5.6
+  # (MetroHealth 147, 211, 370, 189), 4.5 and 6.2 (Liver_L002); 20.4 and 60.7 were bad fits.
+  max_slide_tilt_um_per_mm: 6.2
+
 autofocus_settings:
 - objective: LOCI_OBJECTIVE_OLYMPUS_10X_001
   calibrated: true
@@ -189,7 +208,7 @@ strategies:
   stained_colour:
     # Same score metric and on_failure as dense_texture -- only the tissue TEST differs.
     #
-    # WHY NOT texture_and_area here. It normalises per frame, and that makes its verdict a
+    # WHY NOT texture_and_area here. It normalizes per frame, and that makes its verdict a
     # property of the frame's histogram rather than of what is in the frame. Measured both
     # ways on 2026-08-28: bare glass PASSES it (its own sensor noise stretches to full range
     # and reads as texture ~0.06 against this scope's 0.005 threshold, with area 1.000), and
@@ -199,15 +218,15 @@ strategies:
     # rejecting a coverslip -- which is how a focus landed 200 um off the sample and logged
     # a success.
     #
-    # Colour does not have that failure. It is absolute, not per-frame, and it is
+    # Color does not have that failure. It is absolute, not per-frame, and it is
     # defocus-invariant: measured on this scope, blank glass holds a median chroma of 11-13
     # while stained tissue holds 36, flat across a 256 um traverse over which the focus
     # metric swings 2.4x. Glass cannot produce chroma, so it cannot pass.
     #
-    # REQUIRES A COLOUR DETECTOR. Both PPM detectors are colour (the JAI is a 3-CCD prism,
+    # REQUIRES A COLOR DETECTOR. Both PPM detectors are color (the JAI is a 3-CCD prism,
     # the Teledyne debayers). Do NOT copy this binding to a mono scope -- OWS3's Hamamatsu
     # and LC-PolScope's Oryx are monochrome, and chroma_deviation rejects every frame there.
-    description: H&E, IHC, PPM on a COLOUR detector. Decides tissue by stain colour, which
+    description: H&E, IHC, PPM on a COLOR detector. Decides tissue by stain color, which
       survives defocus, instead of by spatial structure, which does not.
     score_metric: laplacian_variance
     validity_check: chroma_deviation
