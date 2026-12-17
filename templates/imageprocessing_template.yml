@@ -23,7 +23,7 @@ background_correction:
   # Modality name must match the modality definition in config_<microscope>.yml
   brightfield:
     enabled: true                       # Enable/disable background correction
-    method: 'divide'                    # Options: 'divide', 'subtract', 'none'
+    method: 'divide'                    # Options: 'divide', 'none'
 
   ppm:
     enabled: true
@@ -362,7 +362,14 @@ imaging_profiles:
 #
 # 4. BACKGROUND CORRECTION:
 #    - 'divide': Flatfield correction (typical for brightfield, PPM)
-#    - 'subtract': Dark subtraction (typical for fluorescence)
+#      computed as image * mean(background) / background; also used for fluorescence,
+#      with one background per in-use channel
+#    - 'subtract' was removed (December 2026): it never subtracted anything, and the server
+#      now refuses it before an acquisition starts. The usual correction is
+#      (raw - dark) / (flat - dark): 'divide' is the flat half, and the dark half is the
+#      offset of a flat-field profile, (raw - offset) / flatfield + offset.
+#      Refs: Model MA (2014) Curr Protoc Cytom 68, doi:10.1002/0471142956.cy1014s68;
+#      Marty GD (2007) BioTechniques 42:716-720, doi:10.2144/000112488
 #    - 'none': No correction (typical for multiphoton)
 #    - Path patterns use variables: {microscope}, {modality}, {magnification}, {detector}, {angle_name}, {filter_name}
 #

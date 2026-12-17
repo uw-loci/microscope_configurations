@@ -243,8 +243,8 @@ an objective and the camera Micro-Manager has active, by one rule:
    objective id, longest match wins** (the first in file order on a tie).
 
 So a profile that carries `modality` and `objective` fields can have any key, and a
-two-camera config keeps one profile set per camera (`config_LCPolScope.yml` suffixes
-the Oryx's keys `_oryx`). Profiles without those fields rely on the key. That is why
+two-camera config keeps one profile set per camera (for example, the second camera's
+keys suffixed `_oryx`). Profiles without those fields rely on the key. That is why
 OWS3 uses short magnification-only keys (`Brightfield_60x`, `Fluorescence_40x`): `60x`
 is a substring of `1.4NA_OIL_60x`, so the lens resolves to that profile.
 
@@ -264,7 +264,9 @@ arbitrary label -- it has to literally appear in the id to match.
 
 A microscope with two cameras keeps ONE config. Any value that depends on the camera
 goes in a `per_detector` mapping beside the shared value, keyed by detector ID (every
-key must be in `hardware.detectors`; the config checks refuse others):
+key must be in `hardware.detectors`; the config checks refuse others). The example is the
+LC-PolScope config as it was with two cameras; since December 2026 that config lists the
+Hamamatsu only, and `tests/fixtures/config_TwoCamera.yml` keeps the two-camera form:
 
 ```yaml
 modalities:
@@ -645,7 +647,7 @@ strategies:
 #
 #   colour -> JAI AP-3200T (3-CCD prism), Teledyne MicroPublisher 6
 #             (requires_debayering: true)   -- both on PPM
-#   mono   -> Hamamatsu DCAM (OWS3), FLIR Oryx (LC-PolScope)
+#   mono   -> Hamamatsu DCAM (OWS3), Hamamatsu ORCA-Flash4.0 (LC-PolScope)
 #
 # Those two scopes stay on dense_texture for that reason. Re-measure
 # min_chroma per rig with a Focus Approach Validation pair: samples.csv
@@ -815,7 +817,7 @@ background_correction:
   base_folder: D:/2025QPSC/data/background_tiles   # profiles live under <base_folder>/profiles/<id>/
   brightfield:
     enabled: true
-    method: divide          # divide | subtract | none
+    method: divide          # divide | none
   ppm:
     enabled: true
     method: divide
@@ -832,3 +834,20 @@ it runs, so a new scope may leave `base_folder` empty. Folders directly under `b
 (the layout from before profiles) are not read; QPSC's Background Profiles dialog moves them
 into a profile. A `background_correction` block inside `config_<SCOPE>.yml`'s modalities is
 not read by anything.
+
+`method` is `divide` or `none`. `none` with `enabled: true` saves the tiles raw, with no
+flat-field correction; QPSC asks for confirmation before such a run, and the run's log and
+tile metadata record that the tiles are uncorrected. The checks in this repository accept only
+`divide` in a committed `imageprocessing_<SCOPE>.yml`. `divide` computes `image * mean(background) / background` (the
+image is divided by the empty-field image and keeps its brightness); fluorescence uses it too,
+with one background per in-use channel. The usual full correction is
+`(raw - dark) / (flat - dark)` (Model 2014 for fluorescence; Marty 2007 for brightfield, where
+the image is divided by the blank field, not reduced by it): `divide` is the flat half, and the
+dark half is the offset of a flat-field profile, `(raw - offset) / flatfield + offset`. Never
+write `subtract`: it was removed in December 2026 because it never subtracted anything, and the
+server refuses an acquisition that asks for it.
+
+- Model MA (2014). Intensity calibration and flat-field correction for fluorescence microscopes.
+  *Current Protocols in Cytometry* 68. doi:10.1002/0471142956.cy1014s68
+- Marty GD (2007). Blank-field correction for achieving a uniform white background in brightfield
+  digital photomicrographs. *BioTechniques* 42(6):716-720. doi:10.2144/000112488

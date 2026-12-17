@@ -292,10 +292,9 @@ modalities:
           excitation_nm: 488
           emission_nm: 525
 
-    background_correction:
-      enabled: true
-      method: 'subtract'
-      base_folder: "D:/path/to/backgrounds"
+    # Background correction for this modality is configured in imageprocessing_<microscope>.yml
+    # (fluorescence: enabled + method 'divide', one background per in-use channel); a block
+    # here is not read.
 
 # ========== AVAILABLE HARDWARE ==========
 # Lists all hardware components available on this microscope.
@@ -631,7 +630,9 @@ objective_slider:
 #
 # 4. BACKGROUND CORRECTION:
 #    - Each modality defines its own correction method
-#    - Methods: 'divide' (flatfield), 'subtract' (dark subtraction), 'none'
+#    - Methods: 'divide' (flat-field: image * mean(background) / background), 'none'
+#    - 'subtract' was removed (December 2026): it never subtracted anything, and the server
+#      now refuses it. The camera's dark level is the offset of a flat-field profile.
 #    - Path patterns vary by modality (see examples above)
 #
 # 5. STAGE CONFIGURATION:
