@@ -1,13 +1,12 @@
-# LC-PolScope: one config for both camera ports, the Hamamatsu Flash4 and the FLIR Oryx.
-# Each camera runs its own Micro-Manager config (_MM2/config_LCPolScope_Hamamatsu.cfg,
-# _MM2/config_LCPolScope.cfg); QPSC and the server read which camera Micro-Manager has
-# active and use that camera's values.
+# LC-PolScope with the Hamamatsu Flash4 (Micro-Manager config
+# _MM2/config_LCPolScope_Hamamatsu.cfg). The FLIR Oryx on the other camera port is not
+# configured here.
 #
 # per_detector: camera-specific values, keyed by detector ID, beside the values they
 # change. The active camera's entry is merged into the mapping that holds it: a scalar
 # is replaced, a mapping is merged key by key, and device_properties entries replace
 # the entry with the same device and property. The values beside it are the shared
-# defaults (here the Hamamatsu's, the camera in use); a camera with no entry uses them.
+# defaults; a camera with no entry uses them.
 # Background and history of these settings: claude-reports/design/2026-11-12_lcpolscope-config-notes.md (QPSC monorepo).
 
 microscope:
@@ -76,11 +75,6 @@ modalities:
           lc_calibrated_at: '2026-12-04T00:40:37'
           lc_extinction_ratio: 268.3
           lc_calibration_file: 'C:\qpsc-extension\data\MH_384\calibrations\lcpolscope\lc_calibration_20261204_004037.json'
-        LCPS_DETECTOR_FLIR_ORYX_001:
-          black_level: 99
-          lc_calibrated_at: '2026-10-26T18:01:14'
-          lc_extinction_ratio: 275.0
-          lc_calibration_file: 'C:\qpsc-extension\data\LiverTests\JOVE_PPM\calibrations\lcpolscope\lc_calibration_20261026_180114.json'
 
     # Exposure must be the same for all five states (the Stokes math assumes one scale).
     # Apply to acquisition (LC calibration) rewrites each state's retardances, per camera.
@@ -113,18 +107,6 @@ modalities:
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
             value: 0.5102
-        LCPS_DETECTOR_FLIR_ORYX_001:
-          exposure_ms: 30
-          device_properties:
-          - device: MeadowlarkLC
-            property: Wavelength
-            value: 549.0
-          - device: MeadowlarkLC
-            property: Retardance LC-A [in waves]
-            value: 0.2504
-          - device: MeadowlarkLC
-            property: Retardance LC-B [in waves]
-            value: 0.438
     - id: State1
       display_name: State1
       exposure_ms: 141.5
@@ -152,18 +134,6 @@ modalities:
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
             value: 0.5102
-        LCPS_DETECTOR_FLIR_ORYX_001:
-          exposure_ms: 30
-          device_properties:
-          - device: MeadowlarkLC
-            property: Wavelength
-            value: 549.0
-          - device: MeadowlarkLC
-            property: Retardance LC-A [in waves]
-            value: 0.2204
-          - device: MeadowlarkLC
-            property: Retardance LC-B [in waves]
-            value: 0.438
     - id: State2
       display_name: State2
       exposure_ms: 141.5
@@ -191,18 +161,6 @@ modalities:
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
             value: 0.5598
-        LCPS_DETECTOR_FLIR_ORYX_001:
-          exposure_ms: 30
-          device_properties:
-          - device: MeadowlarkLC
-            property: Wavelength
-            value: 549.0
-          - device: MeadowlarkLC
-            property: Retardance LC-A [in waves]
-            value: 0.2504
-          - device: MeadowlarkLC
-            property: Retardance LC-B [in waves]
-            value: 0.4522
     - id: State3
       display_name: State3
       exposure_ms: 141.5
@@ -230,18 +188,6 @@ modalities:
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
             value: 0.5102
-        LCPS_DETECTOR_FLIR_ORYX_001:
-          exposure_ms: 30
-          device_properties:
-          - device: MeadowlarkLC
-            property: Wavelength
-            value: 549.0
-          - device: MeadowlarkLC
-            property: Retardance LC-A [in waves]
-            value: 0.2804
-          - device: MeadowlarkLC
-            property: Retardance LC-B [in waves]
-            value: 0.438
     - id: State4
       display_name: State4
       exposure_ms: 141.5
@@ -269,68 +215,43 @@ modalities:
           - device: MeadowlarkLC
             property: Retardance LC-B [in waves]
             value: 0.463
-        LCPS_DETECTOR_FLIR_ORYX_001:
-          exposure_ms: 30
-          device_properties:
-          - device: MeadowlarkLC
-            property: Wavelength
-            value: 549.0
-          - device: MeadowlarkLC
-            property: Retardance LC-A [in waves]
-            value: 0.2504
-          - device: MeadowlarkLC
-            property: Retardance LC-B [in waves]
-            value: 0.4129
 
   brightfield:
     type: brightfield
 
 hardware:
   # Nosepiece turned by hand; mm_preset only selects Micro-Manager's pixel-size preset.
-  # The preset group differs per camera because each runs its own Micro-Manager config.
+  # The preset group is the one in the camera's Micro-Manager config.
   objectives:
   - id: LCPS_OBJECTIVE_20X_POL_001
     mm_preset: {group: Objective, preset: 20x, motorized: false}
     pixel_size_xy_um:
       LCPS_DETECTOR_HAMAMATSU_FLASH_001: 0.2695  # measured 2026-10-21
-      LCPS_DETECTOR_FLIR_ORYX_001: 0.1725
     pixel_size_z_um: null
     per_detector:
       LCPS_DETECTOR_HAMAMATSU_FLASH_001:
         mm_preset:
           group: Objective
-      LCPS_DETECTOR_FLIR_ORYX_001:
-        mm_preset:
-          group: Objective Lens
   - id: LCPS_OBJECTIVE_4X_001
     mm_preset: {group: Objective, preset: 4x, motorized: false}
     pixel_size_xy_um:
       LCPS_DETECTOR_HAMAMATSU_FLASH_001: 1.3452  # ESTIMATE
-      LCPS_DETECTOR_FLIR_ORYX_001: 0.856
     pixel_size_z_um: null
     per_detector:
       LCPS_DETECTOR_HAMAMATSU_FLASH_001:
         mm_preset:
           group: Objective
-      LCPS_DETECTOR_FLIR_ORYX_001:
-        mm_preset:
-          group: Objective Lens
   - id: LCPS_OBJECTIVE_10X_001
     mm_preset: {group: Objective, preset: 10x, motorized: false}
     pixel_size_xy_um:
       LCPS_DETECTOR_HAMAMATSU_FLASH_001: 0.5452  # ESTIMATE
-      LCPS_DETECTOR_FLIR_ORYX_001: 0.3469
     pixel_size_z_um: null
     per_detector:
       LCPS_DETECTOR_HAMAMATSU_FLASH_001:
         mm_preset:
           group: Objective
-      LCPS_DETECTOR_FLIR_ORYX_001:
-        mm_preset:
-          group: Objective Lens
   detectors:
   - LCPS_DETECTOR_HAMAMATSU_FLASH_001
-  - LCPS_DETECTOR_FLIR_ORYX_001
   camera_orientation:
     LCPS_DETECTOR_HAMAMATSU_FLASH_001: FLIP_V
 
@@ -398,41 +319,5 @@ acquisition_profiles:
   brightfield_4x:
     modality: brightfield
     detector: LCPS_DETECTOR_HAMAMATSU_FLASH_001
-    objective: LCPS_OBJECTIVE_4X_001
-    exposure_ms: 20  # TODO(bench)
-
-  lcpolscope_20x_oryx:
-    modality: lcpolscope
-    detector: LCPS_DETECTOR_FLIR_ORYX_001
-    objective: LCPS_OBJECTIVE_20X_POL_001
-    channels: [State0, State1, State2, State3, State4]
-
-  brightfield_20x_oryx:
-    modality: brightfield
-    detector: LCPS_DETECTOR_FLIR_ORYX_001
-    objective: LCPS_OBJECTIVE_20X_POL_001
-    exposure_ms: 20  # TODO(bench)
-
-  lcpolscope_10x_oryx:
-    modality: lcpolscope
-    detector: LCPS_DETECTOR_FLIR_ORYX_001
-    objective: LCPS_OBJECTIVE_10X_001
-    channels: [State0, State1, State2, State3, State4]
-
-  lcpolscope_4x_oryx:
-    modality: lcpolscope
-    detector: LCPS_DETECTOR_FLIR_ORYX_001
-    objective: LCPS_OBJECTIVE_4X_001
-    channels: [State0, State1, State2, State3, State4]
-
-  brightfield_10x_oryx:
-    modality: brightfield
-    detector: LCPS_DETECTOR_FLIR_ORYX_001
-    objective: LCPS_OBJECTIVE_10X_001
-    exposure_ms: 20  # TODO(bench)
-
-  brightfield_4x_oryx:
-    modality: brightfield
-    detector: LCPS_DETECTOR_FLIR_ORYX_001
     objective: LCPS_OBJECTIVE_4X_001
     exposure_ms: 20  # TODO(bench)

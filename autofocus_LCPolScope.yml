@@ -91,8 +91,8 @@ schema_version: 2
 autofocus_settings:
 - objective: LCPS_OBJECTIVE_20X_POL_001
   calibrated: true
-  # Shared by both cameras (autofocus depends on the objective). Calibrated on the
-  # Oryx port 2026-10-19; if the Hamamatsu port focuses more than ~15 um away,
+  # Calibrated 2026-10-19 on the FLIR Oryx port (that camera is no longer in
+  # config_LCPolScope.yml); if the Hamamatsu port focuses more than ~15 um away,
   # widen search_range_um for the first run there.
   n_steps: 30
   search_range_um: 30.0

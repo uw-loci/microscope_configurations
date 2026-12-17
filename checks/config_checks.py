@@ -54,7 +54,6 @@ REPO = Path(__file__).resolve().parent.parent
 MM_CONFIGS: Dict[str, List[Tuple[str, Optional[str]]]] = {
     "config_LCPolScope.yml": [
         ("_MM2/config_LCPolScope_Hamamatsu.cfg", "LCPS_DETECTOR_HAMAMATSU_FLASH_001"),
-        ("_MM2/config_LCPolScope.cfg", "LCPS_DETECTOR_FLIR_ORYX_001"),
     ],
     # config_PPM.yml is deliberately absent: _MM2/config_PPM.cfg dates from 2025-05 and
     # names a PVCAM MicroPublisher6, while the rig's 2026-04 device dump
@@ -270,7 +269,7 @@ def check_structure(repo: Path, name: str, report: Report) -> Optional[dict]:
                     f"profile '{pname}' uses detector '{det}', not in hardware.detectors",
                 )
             if len(dets) > 1:
-                # The second camera's profiles (lcpolscope_20x_oryx) resolve only through
+                # A second camera's profiles (lcpolscope_20x_oryx) resolve only through
                 # these fields; the <modality>_<objective substring> name rule cannot match.
                 absent = [f for f in ("modality", "objective", "detector") if not prof.get(f)]
                 if absent:

@@ -17,6 +17,7 @@ sys.path.insert(0, str(REPO))
 from checks import config_checks, mmcfg  # noqa: E402
 
 LC = "config_LCPolScope.yml"
+TWO = "config_TwoCamera.yml"
 HAM_CFG = "_MM2/config_LCPolScope_Hamamatsu.cfg"
 ORYX_CFG = "_MM2/config_LCPolScope.cfg"
 HAM = "LCPS_DETECTOR_HAMAMATSU_FLASH_001"
@@ -30,6 +31,14 @@ def repo(tmp_path):
     shutil.copytree(REPO / "resources", tmp_path / "resources")
     shutil.copytree(REPO / "_MM2", tmp_path / "_MM2")
     return tmp_path
+
+
+@pytest.fixture
+def two_cameras(repo, monkeypatch):
+    """``repo`` plus a two-camera config (the LC-PolScope config as it was with the Oryx)."""
+    shutil.copy(REPO / "tests" / "fixtures" / TWO, repo / TWO)
+    monkeypatch.setitem(config_checks.MM_CONFIGS, TWO, [(HAM_CFG, HAM), (ORYX_CFG, ORYX)])
+    return repo
 
 
 def edit(path: Path, old: str, new: str) -> None:
@@ -58,22 +67,38 @@ def test_unchanged_copy_passes(repo):
     assert errors(repo) == []
 
 
-def test_each_camera_is_checked_with_its_own_values(repo):
+def test_two_camera_fixture_passes(two_cameras):
+    assert errors(two_cameras) == []
+
+
+def test_lcpolscope_lists_the_hamamatsu_only():
+    text = (REPO / LC).read_text(encoding="utf-8") + (
+        REPO / "imageprocessing_LCPolScope.yml"
+    ).read_text(encoding="utf-8")
+    assert ORYX not in text and "_oryx:" not in text
+    assert config_checks.detectors(config_checks.load_yaml(REPO / LC)) == [HAM]
+
+
+def test_each_camera_is_checked_with_its_own_values(two_cameras):
+    repo = two_cameras
     # The base mm_preset group is the Hamamatsu's ("Objective"); the Oryx's Micro-Manager
     # config calls it "Objective Lens". Only the Oryx's per_detector entry makes the
     # Oryx pair pass, so dropping it must fail against config_LCPolScope.cfg alone.
-    text = (repo / LC).read_text(encoding="utf-8")
+    text = (repo / TWO).read_text(encoding="utf-8")
     old = f"      {ORYX}:\n        mm_preset:\n          group: Objective Lens\n"
     assert text.count(old) == 3
-    (repo / LC).write_text(text.replace(old, ""), encoding="utf-8")
+    (repo / TWO).write_text(text.replace(old, ""), encoding="utf-8")
     found = errors(repo)
     assert found and all("no such group" in e and ORYX_CFG in e for e in found), found
 
 
-def test_shared_values_overridden_for_every_camera_do_not_matter(repo):
-    # Both cameras override the group, so the shared value is never seen by a .cfg.
-    text = (repo / LC).read_text(encoding="utf-8")
-    (repo / LC).write_text(
+@pytest.mark.parametrize("name", [LC, TWO])
+def test_shared_values_overridden_for_every_camera_do_not_matter(two_cameras, name):
+    # Every camera overrides the group, so the shared value is never seen by a .cfg.
+    repo = two_cameras
+    text = (repo / name).read_text(encoding="utf-8")
+    assert "mm_preset: {group: Objective," in text
+    (repo / name).write_text(
         text.replace("mm_preset: {group: Objective,", "mm_preset: {group: Unused,"),
         encoding="utf-8",
     )
@@ -101,15 +126,17 @@ def test_flow_style_per_detector_is_caught(repo):
     assert any("flow style inside a per_detector block" in e for e in found), found
 
 
-def test_a_camera_block_missing_a_field_is_caught(repo):
-    edit(repo / LC, "          black_level: 99\n", "")
+def test_a_camera_block_missing_a_field_is_caught(two_cameras):
+    repo = two_cameras
+    edit(repo / TWO, "          black_level: 99\n", "")
     found = errors(repo)
     assert any(f"{ORYX}' lacks black_level" in e for e in found), found
 
 
-def test_profile_without_fields_in_a_two_camera_config_is_caught(repo):
+def test_profile_without_fields_in_a_two_camera_config_is_caught(two_cameras):
+    repo = two_cameras
     edit(
-        repo / LC,
+        repo / TWO,
         "  lcpolscope_20x_oryx:\n    modality: lcpolscope\n",
         "  lcpolscope_20x_oryx:\n",
     )
@@ -117,8 +144,9 @@ def test_profile_without_fields_in_a_two_camera_config_is_caught(repo):
     assert any("lcpolscope_20x_oryx' has no modality" in e for e in found), found
 
 
-def test_cfg_listed_for_the_wrong_camera_is_caught(repo, monkeypatch):
-    monkeypatch.setitem(config_checks.MM_CONFIGS, LC, [(HAM_CFG, ORYX), (ORYX_CFG, HAM)])
+def test_cfg_listed_for_the_wrong_camera_is_caught(two_cameras, monkeypatch):
+    repo = two_cameras
+    monkeypatch.setitem(config_checks.MM_CONFIGS, TWO, [(HAM_CFG, ORYX), (ORYX_CFG, HAM)])
     found = errors(repo)
     assert any("is listed as" in e and HAM_CFG in e for e in found), found
 
@@ -193,7 +221,7 @@ def test_pixel_size_disagreement_is_caught(repo):
 def test_profile_with_unknown_detector_is_caught(repo):
     text = (repo / LC).read_text(encoding="utf-8")
     (repo / LC).write_text(
-        text.replace("detector: LCPS_DETECTOR_FLIR_ORYX_001", "detector: NO_SUCH_CAMERA", 1),
+        text.replace(f"detector: {HAM}", "detector: NO_SUCH_CAMERA", 1),
         encoding="utf-8",
     )
     found = errors(repo)

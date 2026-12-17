@@ -225,7 +225,7 @@ strategies:
     #
     # REQUIRES A COLOR DETECTOR. Both PPM detectors are color (the JAI is a 3-CCD prism,
     # the Teledyne debayers). Do NOT copy this binding to a mono scope -- OWS3's Hamamatsu
-    # and LC-PolScope's Oryx are monochrome, and chroma_deviation rejects every frame there.
+    # and LC-PolScope's Hamamatsu are monochrome, and chroma_deviation rejects every frame there.
     description: H&E, IHC, PPM on a COLOR detector. Decides tissue by stain color, which
       survives defocus, instead of by spatial structure, which does not.
     score_metric: laplacian_variance

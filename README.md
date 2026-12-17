@@ -24,13 +24,15 @@ Located in the `templates/` folder:
 Located in the root directory:
 
 - **`config_PPM.yml`** - PPM (Polarized light) microscope example configuration
-- **`config_LCPolScope.yml`** - LC-PolScope (Meadowlark universal compensator); 4x, 10x and 20x. One config for both camera ports, the Hamamatsu ORCA-Flash4.0 V2 (the camera in use) and the Teledyne FLIR Oryx. Each camera runs its own Micro-Manager config (`_MM2/config_LCPolScope_Hamamatsu.cfg`, `_MM2/config_LCPolScope.cfg`); QPSC and the server read which camera Micro-Manager has active and use that camera's values: its LC palette, black level, exposures and `mm_preset` group (in `per_detector` blocks, see below), its pixel sizes, its acquisition profiles (one set per camera, the Oryx keys ending `_oryx`) and its backgrounds and `imaging_profiles`. The Hamamatsu's 4x and 10x pixel sizes are estimates until measured
+- **`config_LCPolScope.yml`** - LC-PolScope (Meadowlark universal compensator); 4x, 10x and 20x. Camera: the Hamamatsu ORCA-Flash4.0 V2 (Micro-Manager config `_MM2/config_LCPolScope_Hamamatsu.cfg`). The Teledyne FLIR Oryx on the other camera port was removed from this config in December 2026 after repeated problems during acquisition; it stays in `resources/resources_LOCI.yml` so older projects still show its name, and its Micro-Manager config stays in `_MM2/config_LCPolScope.cfg`. The camera's LC palette, black level, exposures and `mm_preset` group are in `per_detector` blocks (see below). The 4x and 10x pixel sizes are estimates until measured
 - **`config_CAMM.yml`** - CAMM (Multi-modal) microscope example configuration
 
 #### Per-camera values: `per_detector`
 
 A microscope with two cameras keeps one config. A value that depends on the camera sits
-in a `per_detector` mapping beside the shared value, keyed by detector ID:
+in a `per_detector` mapping beside the shared value, keyed by detector ID (the example is
+from the LC-PolScope config when it still listed the Oryx; `tests/fixtures/config_TwoCamera.yml`
+keeps that two-camera form for the checks' tests):
 
 ```yaml
 reconstruction:
