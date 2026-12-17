@@ -94,10 +94,9 @@ ppm_reference_slide/
 archive/
 _*/
 # ...except the LC-PolScope's Micro-Manager configs, which its QPSC configs are
-# built from and which the rig needs alongside them (one per camera).
+# built from and which the rig needs alongside them.
 !_MM2/
 _MM2/*
-!_MM2/config_LCPolScope.cfg
 !_MM2/config_LCPolScope_Hamamatsu.cfg
 # LC-PolScope Meadowlark waves-to-volts table measured on the rig (LCSWEEP 2026-10-28), and the
 # script that built it from the sweep. Not installed by anything: copy it over Micro-Manager's
@@ -122,3 +121,4 @@ claude-reports/
 !tests/*.py
 !tests/fixtures/
 !tests/fixtures/*.yml
+!tests/fixtures/*.cfg

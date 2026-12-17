@@ -62,7 +62,7 @@ id_stage:
         vendor: 'ASI'
         serial: null
         type: 'xyz'
-        # MM device labels from _MM2/config_LCPolScope.cfg: both the XY stage
+        # MM device labels from _MM2/config_LCPolScope_Hamamatsu.cfg: both the XY stage
         # and the Z drive are ASIStage devices on serial port COM3.
         devices:
             xy: 'XYStage'

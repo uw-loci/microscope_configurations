@@ -19,7 +19,7 @@ from checks import config_checks, mmcfg  # noqa: E402
 LC = "config_LCPolScope.yml"
 TWO = "config_TwoCamera.yml"
 HAM_CFG = "_MM2/config_LCPolScope_Hamamatsu.cfg"
-ORYX_CFG = "_MM2/config_LCPolScope.cfg"
+ORYX_CFG = "_MM2/TwoCamera_second_camera.cfg"
 HAM = "LCPS_DETECTOR_HAMAMATSU_FLASH_001"
 ORYX = "LCPS_DETECTOR_FLIR_ORYX_001"
 
@@ -37,6 +37,7 @@ def repo(tmp_path):
 def two_cameras(repo, monkeypatch):
     """``repo`` plus a two-camera config (the LC-PolScope config as it was with the Oryx)."""
     shutil.copy(REPO / "tests" / "fixtures" / TWO, repo / TWO)
+    shutil.copy(REPO / "tests" / "fixtures" / Path(ORYX_CFG).name, repo / ORYX_CFG)
     monkeypatch.setitem(config_checks.MM_CONFIGS, TWO, [(HAM_CFG, HAM), (ORYX_CFG, ORYX)])
     return repo
 
@@ -83,7 +84,7 @@ def test_each_camera_is_checked_with_its_own_values(two_cameras):
     repo = two_cameras
     # The base mm_preset group is the Hamamatsu's ("Objective"); the Oryx's Micro-Manager
     # config calls it "Objective Lens". Only the Oryx's per_detector entry makes the
-    # Oryx pair pass, so dropping it must fail against config_LCPolScope.cfg alone.
+    # Oryx pair pass, so dropping it must fail against the Oryx's .cfg alone.
     text = (repo / TWO).read_text(encoding="utf-8")
     old = f"      {ORYX}:\n        mm_preset:\n          group: Objective Lens\n"
     assert text.count(old) == 3

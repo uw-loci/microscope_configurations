@@ -3,7 +3,8 @@ background_correction:
   lcpolscope:
     enabled: true
     # LC-PolScope tiles are never divided by the background: it goes into the reconstruction
-    # (Stokes space) whatever this says. 'divide' is the only method QPSC sends; 'none' is refused.
+    # (Stokes space) whatever this says. Keep 'divide': this repository's checks refuse any
+    # other value in a committed file ('none' would mean raw tiles for other modalities).
     method: divide
   brightfield:
     enabled: false

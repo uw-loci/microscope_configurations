@@ -3,7 +3,7 @@
 # per_detector and two-camera checks.
 # LC-PolScope: one config for both camera ports, the Hamamatsu Flash4 and the FLIR Oryx.
 # Each camera runs its own Micro-Manager config (_MM2/config_LCPolScope_Hamamatsu.cfg,
-# _MM2/config_LCPolScope.cfg); QPSC and the server read which camera Micro-Manager has
+# tests/fixtures/TwoCamera_second_camera.cfg); QPSC and the server read which camera Micro-Manager has
 # active and use that camera's values.
 #
 # per_detector: camera-specific values, keyed by detector ID, beside the values they

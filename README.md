@@ -24,7 +24,7 @@ Located in the `templates/` folder:
 Located in the root directory:
 
 - **`config_PPM.yml`** - PPM (Polarized light) microscope example configuration
-- **`config_LCPolScope.yml`** - LC-PolScope (Meadowlark universal compensator); 4x, 10x and 20x. Camera: the Hamamatsu ORCA-Flash4.0 V2 (Micro-Manager config `_MM2/config_LCPolScope_Hamamatsu.cfg`). The Teledyne FLIR Oryx on the other camera port was removed from this config in December 2026 after repeated problems during acquisition; it stays in `resources/resources_LOCI.yml` so older projects still show its name, and its Micro-Manager config stays in `_MM2/config_LCPolScope.cfg`. The camera's LC palette, black level, exposures and `mm_preset` group are in `per_detector` blocks (see below). The 4x and 10x pixel sizes are estimates until measured
+- **`config_LCPolScope.yml`** - LC-PolScope (Meadowlark universal compensator); 4x, 10x and 20x. Camera: the Hamamatsu ORCA-Flash4.0 V2 (Micro-Manager config `_MM2/config_LCPolScope_Hamamatsu.cfg`). The Teledyne FLIR Oryx on the other camera port was removed from this config in December 2026 after repeated problems during acquisition; it stays in `resources/resources_LOCI.yml` so older projects still show its name. Its Micro-Manager config (`_MM2/config_LCPolScope.cfg`) was deleted from this repository; it is in the git history before December 2026. The camera's LC palette, black level, exposures and `mm_preset` group are in `per_detector` blocks (see below). The 4x and 10x pixel sizes are estimates until measured
 - **`config_CAMM.yml`** - CAMM (Multi-modal) microscope example configuration
 
 #### Per-camera values: `per_detector`
