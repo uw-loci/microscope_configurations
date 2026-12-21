@@ -28,6 +28,8 @@ ORYX = "LCPS_DETECTOR_FLIR_ORYX_001"
 def repo(tmp_path):
     for p in REPO.glob("*.yml"):
         shutil.copy(p, tmp_path / p.name)
+    for p in REPO.glob("mm_device_properties_*.txt"):
+        shutil.copy(p, tmp_path / p.name)
     shutil.copytree(REPO / "resources", tmp_path / "resources")
     shutil.copytree(REPO / "_MM2", tmp_path / "_MM2")
     return tmp_path
@@ -246,3 +248,82 @@ def test_a_background_method_other_than_divide_is_caught(repo):
     edit(repo / "imageprocessing_PPM.yml", "    method: divide\n  brightfield:", "    method: none\n  brightfield:")
     found = errors(repo)
     assert any("background_correction.ppm.method" in e and "'none'" in e for e in found), found
+
+
+# ---------------------------------------------------------------- objective change
+# The turret labels, immersions and Z values below are TEST-ONLY, not OWS3's.
+
+OWS3 = "config_OWS3.yml"
+
+
+def label_ows3(repo, labels, immersion="air", retract_z="100.0"):
+    """Give OWS3's objectives turret labels (TEST-ONLY values) and a retract Z."""
+    text = (repo / OWS3).read_text(encoding="utf-8")
+    for oid, label in labels.items():
+        old = f"  - id: {oid}\n"
+        assert text.count(old) == 1, oid
+        text = text.replace(old, f"{old}    turret_label: '{label}'\n    immersion: {immersion}\n")
+    if retract_z is not None:
+        text = text.replace(
+            "    retract_sign: negative\n",
+            f"    retract_sign: negative\n    objective_change_z_um: {retract_z}\n",
+            1,
+        )
+    (repo / OWS3).write_text(text, encoding="utf-8")
+
+
+def test_ows3_with_objective_change_values_passes(repo):
+    label_ows3(repo, {"0.5NA_AIR_10x": "2-", "0.75NA_AIR_20x": "3-"})
+    assert errors(repo) == []
+
+
+def test_ows3_lists_the_objective_change_values_still_owed(repo):
+    report = config_checks.run(repo)
+    owed = [f for f in report.findings if f.file == OWS3 and "objective change" in f.message]
+    assert owed and all(f.level == "warning" for f in owed), report.findings
+    assert any("objective_change_z_um" in f.message for f in owed)
+
+
+def test_two_objectives_on_one_turret_label_are_caught(repo):
+    label_ows3(repo, {"0.5NA_AIR_10x": "2-", "0.75NA_AIR_20x": "2-"})
+    found = errors(repo)
+    assert any("turret_label '2-'" in e for e in found), found
+
+
+def test_a_turret_label_the_device_does_not_have_is_caught(repo):
+    label_ows3(repo, {"0.5NA_AIR_10x": "2"})
+    found = errors(repo)
+    assert any("'2'" in e and "Nosepiece" in e for e in found), found
+
+
+def test_an_unknown_immersion_is_caught(repo):
+    label_ows3(repo, {"0.5NA_AIR_10x": "2-"}, immersion="glycerol")
+    found = errors(repo)
+    assert any("glycerol" in e for e in found), found
+
+
+def test_a_retract_z_outside_the_limits_is_caught(repo):
+    label_ows3(repo, {"0.5NA_AIR_10x": "2-"}, retract_z="3000.0")
+    found = errors(repo)
+    assert any("objective_change_z_um" in e and "outside" in e for e in found), found
+
+
+def test_an_obj_slider_device_missing_from_the_dump_is_caught(repo):
+    edit(repo / OWS3, "obj_slider:\n- Nosepiece\n", "obj_slider:\n- Nosepeice\n")
+    found = errors(repo)
+    assert any("Nosepeice" in e for e in found), found
+
+
+def test_a_focus_offset_that_is_not_a_number_is_caught(repo):
+    label_ows3(repo, {"0.5NA_AIR_10x": "2-"})
+    edit(repo / OWS3, "    immersion: air\n    pixel_size_xy_um:\n      HAMAMATSU_DCAM_01: 0.653\n",
+         "    immersion: air\n    focus_offset_um: twelve\n    pixel_size_xy_um:\n      HAMAMATSU_DCAM_01: 0.653\n")
+    found = errors(repo)
+    assert any("focus_offset_um" in e for e in found), found
+
+
+def test_old_objective_swap_sequences_are_reported_as_unread(repo):
+    with open(repo / OWS3, "a", encoding="utf-8") as fh:
+        fh.write("objective_swap_sequences: {}\n")
+    report = config_checks.run(repo)
+    assert any("objective_swap_sequences" in f.message for f in report.findings), report.findings

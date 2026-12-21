@@ -433,6 +433,56 @@ came within 50 um of it, or fell on both sides of it (which means the retraction
 point sits inside the range of sample planes and is no longer a retraction).
 Re-measure when that warning appears.
 
+### Motorized objective change (`obj_slider`, `turret_label`, `immersion`)
+
+QPSC's **Change Objective...** dialog (and the server's `OBJSWAP` command) changes
+the objective on a motorized turret in a fixed order: retract Z, turn the turret,
+then return Z to focus or stay retracted. Every value it uses is measured on the
+rig. A missing or invalid one refuses the change, the message names the key, and
+nothing moves. There are no defaults.
+
+```yaml
+obj_slider: [Nosepiece, Label]          # Micro-Manager device and property that turn the turret
+stage:
+  z_stage: ZDrive
+  focus:
+    retract_sign: negative              # see "Retracted safe Z" above
+    objective_change_z_um: <measured>   # Z to retract to before the turret turns
+  limits:
+    z_um: {low: 0, high: 2800}
+hardware:
+  objectives:
+    - id: 0.75NA_AIR_20x
+      turret_label: '<label>'           # the obj_slider property value holding this objective
+      immersion: air                    # air, water or oil
+      focus_offset_um: <measured>       # optional
+```
+
+- **`turret_label`**: measure with nothing on the stage. Turn the turret to each
+  position from Micro-Manager and read which objective comes into the light path.
+  Two objectives cannot share a label. The config check compares the labels with
+  the allowed values in the scope's `mm_device_properties_<scope>_*.txt` dump.
+- **`objective_change_z_um`**: a Z where every objective clears a slide while
+  the turret turns. It must lie inside `stage.limits.z_um`. The change moves Z
+  there only in the `retract_sign` direction: when Z is already further
+  retracted, it does not move.
+- **`immersion`**: an immersion change (air, water and oil, in any direction),
+  or a turret position that holds no configured objective, stops after the
+  retract. QPSC asks the user to add or clean the medium and continues only when
+  the user confirms. A script or workflow cannot change immersion: it is refused
+  before anything moves.
+- **`focus_offset_um`** (optional): with one slide in focus, the Z in focus with
+  this objective minus the Z in focus with a reference objective (whose offset
+  is 0). After the turret turns, Z goes to (Z before the change) + (new offset -
+  old offset). This assumes the sample was in focus before the change. When
+  either objective has no offset, or that Z is outside the limits, Z stays
+  retracted and the user refocuses.
+- After a change the server's `objective_in_use` and QPSC's selected objective
+  name the new objective. The camera pixel size comes from Micro-Manager, so the
+  Micro-Manager pixel-size presets must follow the turret.
+
+`objective_swap_sequences` (the old per-group step lists) is no longer read.
+
 ### Streaming-autofocus speed (`stage.streaming_af`, schema v3)
 
 Streaming AF drives the focus stage at a slow velocity while streaming

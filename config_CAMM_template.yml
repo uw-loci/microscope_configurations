@@ -217,29 +217,17 @@ mode_positions:
     f: -18500
     led_voltage: 0.0    # LED off for laser scanning
 
-# ========== OBJECTIVE SWAP SEQUENCES ==========
-# Different objectives may need different Z/turret staging orders to avoid
-# collisions. Each sequence group lists which objectives use it and the
-# ordered steps to execute. Steps reference stage device keys (z_stage,
-# f_stage) and mode_positions value keys (z, f, turret_label).
-objective_swap_sequences:
-  low_mag:
-    objectives: ['LOCI_OBJECTIVE_NIKON_4X_001']
-    sequence:
-      - {action: set_focus_device, device_key: z_stage}
-      - {action: move_position, device_key: z_stage, value_key: z}
-      - {action: set_turret}
-      - {action: set_focus_device, device_key: f_stage}
-      - {action: wait}
-  high_mag:
-    objectives: ['LOCI_OBJECTIVE_NIKON_20X_001']
-    sequence:
-      - {action: set_turret}
-      - {action: set_focus_device, device_key: z_stage}
-      - {action: move_position, device_key: z_stage, value_key: z}
-      - {action: set_focus_device, device_key: f_stage}
-      - {action: move_position, device_key: f_stage, value_key: f}
-      - {action: wait}
+# ========== MOTORIZED OBJECTIVE CHANGE ==========
+# obj_slider above turns the turret; each objective's turret_label names its
+# position. The change retracts the primary Z (stage.z_stage) to
+# stage.focus.objective_change_z_um, turns the turret, then returns Z by the
+# objectives' focus_offset_um or stays retracted. It does not move the F stage:
+# mode_positions (z, f) are applied when a profile is applied. Not measured on
+# CAMM yet, so these are absent and the change refuses, naming each one:
+#   stage.focus.retract_sign, stage.focus.objective_change_z_um,
+#   hardware.objectives[].immersion (air, water or oil),
+#   hardware.objectives[].focus_offset_um (optional).
+# See LLM_CONFIG_GUIDE.md, "Motorized objective change".
 
 # ========== XY OFFSETS BETWEEN MODALITIES ==========
 # The brightfield and SHG optical paths are offset in XY.

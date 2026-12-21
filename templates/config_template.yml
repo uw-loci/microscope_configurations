@@ -605,10 +605,22 @@ slide_size_um:
   x: 40000      # 40mm = 40,000 micrometers
   y: 20000      # 20mm
 
-# Optional: Objective turret/slider control
-objective_slider:
-  device: 'Turret:O:35'             # Micro-Manager device name
-  label_device: 'Label'             # Device that reports current position
+# Optional: motorized objective change (QPSC's Change Objective... dialog). The
+# change retracts Z, turns the turret, then returns Z or stays retracted. Every value
+# below is measured on the rig; a missing one refuses the change and nothing moves.
+# See LLM_CONFIG_GUIDE.md, "Motorized objective change".
+#
+# obj_slider: ['Nosepiece', 'Label']  # [Micro-Manager device, property] that turns the turret
+# stage:
+#   focus:
+#     retract_sign: negative          # already required for autofocus
+#     objective_change_z_um: 0        # Z to retract to before the turret turns (measured)
+# hardware:
+#   objectives:
+#     - id: 'LOCI_OBJECTIVE_001'
+#       turret_label: '2-'            # turret position (obj_slider property value) holding it
+#       immersion: air                # air, water or oil
+#       focus_offset_um: 0            # optional parfocal offset (measured)
 
 # ========== CONFIGURATION NOTES ==========
 #

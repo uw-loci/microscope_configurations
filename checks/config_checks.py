@@ -89,12 +89,14 @@ KNOWN_TOP_LEVEL = {
     "obj_slider",
     "pmt_safety",
     "mode_positions",
-    "objective_swap_sequences",
     "modality_xy_offsets",
     "macro",
     "scanner_settings",
     "scanner_info",
 }
+
+#: Immersion media the objective change knows.
+IMMERSIONS = ("air", "water", "oil")
 
 #: Paths no code reads, kept from a format that changed. ``*`` is any one level.
 DEAD_PATHS = {
@@ -312,6 +314,118 @@ def check_structure(repo: Path, name: str, report: Report) -> Optional[dict]:
     return config
 
 
+# ---------------------------------------------------------------- objective change
+
+
+def device_dump_allowed(repo: Path, name: str) -> Optional[Dict[str, Dict[str, List[str]]]]:
+    """Allowed property values per device from the newest mm_device_properties_<scope>_*.txt.
+
+    Returns None when the scope has no dump.
+    """
+    stem = name[len("config_") : -len(".yml")]
+    dumps = sorted(repo.glob(f"mm_device_properties_{stem}_*.txt"))
+    if not dumps:
+        return None
+    devices: Dict[str, Dict[str, List[str]]] = {}
+    current = None
+    for line in dumps[-1].read_text(encoding="utf-8", errors="replace").splitlines():
+        m = re.match(r"DEVICE:\s+(\S+)", line)
+        if m:
+            current = devices.setdefault(m.group(1), {})
+            continue
+        m = re.match(r"\s+(\S+)\s+=.*allowed:\s*(\[.*\])\s*$", line)
+        if m and current is not None:
+            current[m.group(1)] = re.findall(r"'([^']*)'", m.group(2))
+    return devices
+
+
+def _num(value: Any) -> Optional[float]:
+    if isinstance(value, bool):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def check_objective_change(repo: Path, name: str, config: dict, report: Report) -> None:
+    """The motorized objective change's keys, when a config declares obj_slider.
+
+    Invalid values are errors; values not measured yet are one warning listing them,
+    because the change refuses (and names them) until they are set.
+    """
+    slider = config.get("obj_slider")
+    objs = objectives(config)
+    labels: Dict[str, str] = {}
+    for o in objs:
+        oid = o.get("id")
+        label = o.get("turret_label")
+        if label not in (None, ""):
+            label = str(label)
+            if label in labels:
+                report.error(
+                    name, f"objectives '{labels[label]}' and '{oid}' have the same turret_label '{label}'"
+                )
+            labels[label] = oid
+        imm = o.get("immersion")
+        if imm is not None and imm not in IMMERSIONS:
+            report.error(name, f"objective '{oid}' immersion {imm!r} is not one of {', '.join(IMMERSIONS)}")
+        off = o.get("focus_offset_um")
+        if off is not None and _num(off) is None:
+            report.error(name, f"objective '{oid}' focus_offset_um {off!r} is not a number")
+    stage = config.get("stage") or {}
+    focus = stage.get("focus") or {}
+    retract_z = focus.get("objective_change_z_um")
+    if retract_z is not None:
+        z = _num(retract_z)
+        lim = ((stage.get("limits") or {}).get("z_um")) or {}
+        low, high = _num(lim.get("low")), _num(lim.get("high"))
+        if z is None:
+            report.error(name, f"stage.focus.objective_change_z_um {retract_z!r} is not a number")
+        elif low is not None and high is not None and not (min(low, high) <= z <= max(low, high)):
+            report.error(
+                name,
+                f"stage.focus.objective_change_z_um {z} is outside stage.limits.z_um "
+                f"[{min(low, high)}, {max(low, high)}]",
+            )
+    if slider is None:
+        return
+    if not (isinstance(slider, list) and len(slider) == 2 and all(isinstance(x, str) for x in slider)):
+        report.error(name, f"obj_slider {slider!r} is not [device, property]")
+        return
+    dump = device_dump_allowed(repo, name)
+    if dump is not None:
+        device, prop = slider
+        if device not in dump:
+            report.error(name, f"obj_slider device '{device}' is not in the scope's Micro-Manager device dump")
+        else:
+            allowed = dump[device].get(prop)
+            if allowed is None:
+                report.error(name, f"obj_slider property '{device}.{prop}' is not in the device dump")
+            else:
+                for label, oid in labels.items():
+                    if label not in allowed:
+                        report.error(
+                            name,
+                            f"objective '{oid}' turret_label '{label}' is not a {device}.{prop} value "
+                            f"({', '.join(allowed)})",
+                        )
+    owed = []
+    if focus.get("retract_sign") not in ("positive", "negative"):
+        owed.append("stage.focus.retract_sign")
+    if retract_z is None:
+        owed.append("stage.focus.objective_change_z_um")
+    for o in objs:
+        missing = [k for k in ("turret_label", "immersion") if o.get(k) in (None, "")]
+        if missing:
+            owed.append(f"{o.get('id')}: {', '.join(missing)}")
+    if owed:
+        report.warn(
+            name,
+            "objective change refuses until these are measured and set: " + "; ".join(owed),
+        )
+
+
 # ---------------------------------------------------------------- check 2
 
 
@@ -510,6 +624,7 @@ def run(repo: Path = REPO) -> Report:
         config = check_structure(repo, name, report)
         if config is not None:
             check_against_mm(repo, name, config, report)
+            check_objective_change(repo, name, config, report)
         check_background_methods(repo, name, report)
     return report
 

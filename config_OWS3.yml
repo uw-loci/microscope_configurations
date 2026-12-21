@@ -446,6 +446,14 @@ modalities:
       - device: DLED
         property: Intensity-621nm
         value: 30
+# Motorized objective change (QPSC: Change Objective...). The Nosepiece device and its
+# Label property are from mm_device_properties_OWS3_20260428.txt (labels 2- .. 6-, Open Hole).
+# NOT measured yet, so absent, and the change refuses naming each: every objective's
+# turret_label and immersion (air, water or oil), optional focus_offset_um, and
+# stage.focus.objective_change_z_um. See LLM_CONFIG_GUIDE.md, "Motorized objective change".
+obj_slider:
+- Nosepiece
+- Label
 hardware:
   objectives:
   - id: 0.5NA_AIR_10x
