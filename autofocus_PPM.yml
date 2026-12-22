@@ -80,22 +80,20 @@
 schema_version: 2
 # Acquisition Z band: during an acquisition every autofocus stays within
 #   predicted Z +/- (search_range_um + 2 x prediction error + tissue_height_um)
-# where the prediction comes from the slide's setup focus points (a plane through them, or
-# the nearest one). Missing or invalid -> the band is off for the run and the server logs why.
+# where the prediction is a tilted plane learned from the slide's setup focus points, only as
+# far as they show it in each direction. Missing or invalid -> the band is off for the run and the server logs why.
 z_band:
   # Section height variation off the reference plane, um. Same value as the in-run focus
   # surface's inlier band.
   tissue_height_um: 3.0
-  # Smallest one-sigma error claimed for a prediction, um: a 3-point plane fits exactly, so
-  # its fit alone cannot say how repeatable focus is.
+  # Smallest one-sigma scatter assumed for one reference point, um: two points fit a line and
+  # three a plane exactly, so a fit alone cannot say how repeatable focus is. Autofocus results
+  # scatter 0.2 to 1.4 um (RMS) about the slide's plane in the logs below.
   min_prediction_error_um: 1.0
-  # A plane is fitted only when the points spread at least this far (RMS, um) across their
-  # narrowest direction; otherwise the nearest point predicts.
-  plane_min_spread_um: 500.0
-  # Slope allowed per mm of distance from the nearest point, um/mm. Measured slide tilts in
-  # QPSC logs (focus-surface fits, 2026-11 to 2026-12): 2.6 (gLiver_L006), 3.5-5.6
-  # (MetroHealth 147, 211, 370, 189), 4.5 and 6.2 (Liver_L002); 20.4 and 60.7 were bad fits.
-  max_slide_tilt_um_per_mm: 6.2
+  # How much slides tilt here: the usual (one-sigma) tilt along each stage axis, um/mm. The
+  # reference points narrow it down per direction as far as they can. Measured 2.6 RMS per axis
+  # (worst axis 2.9, steepest slide 9.6) over 55 regions in server logs 2026-04 to 2026-11.
+  slide_tilt_um_per_mm: 3.0
 
 autofocus_settings:
 - objective: LOCI_OBJECTIVE_OLYMPUS_10X_001

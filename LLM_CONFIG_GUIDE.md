@@ -601,7 +601,7 @@ declared cap there is no value for a readback to be compared against.
 
 ## 2. autofocus_\<SCOPE\>.yml (schema v2)
 
-Three top-level sections:
+Three required top-level sections, and the optional `z_band`:
 
 ```yaml
 schema_version: 2
@@ -624,6 +624,14 @@ autofocus_settings:
     sweep_n_steps: 3                    # per-tile drift check steps
     gap_index_multiplier: 3             # force AF after this x n_tiles
     gap_spatial_multiplier: 2.0         # force AF when far from last
+
+# Acquisition Z band (optional): keeps every autofocus near the Z that the
+# slide's setup focus points predict. Omit it and the band is off. Do not
+# copy another scope's tilt: measure it, or leave the section out.
+z_band:
+  tissue_height_um: 3.0         # section height variation off the slide's plane
+  min_prediction_error_um: 1.0  # smallest one-sigma scatter of one focus point, > 0
+  slide_tilt_um_per_mm: 3.0     # usual (RMS) slide tilt along each stage axis
 
 # Strategy LIBRARY: named recipes for "is there enough signal?" +
 # "focus score function". Each strategy binds validity_check +

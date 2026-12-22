@@ -79,14 +79,20 @@
 
 schema_version: 2
 
-# Acquisition Z band (see autofocus_PPM.yml): not set on this scope because no slide tilt has
-# been measured here. Without it the band is off and the server logs that it is. Measure a
-# few focus-surface fits (QPSC logs "Saved plane focus surface ... tilt X um/mm"), then fill in:
-# z_band:
-#   tissue_height_um: 3.0
-#   min_prediction_error_um: 1.0
-#   plane_min_spread_um: 500.0
-#   max_slide_tilt_um_per_mm: <largest well-fitted tilt measured on this scope>
+# Acquisition Z band: with the slide's setup focus points, every autofocus stays within
+#   predicted Z +/- (search_range_um + 2 x prediction error + tissue_height_um)
+# Delete the section to turn the band off.
+z_band:
+  # Section height variation off the reference plane, um. The PPM value; autofocus results here
+  # stay within 0.4 to 1.3 um (RMS) of the slide's plane.
+  tissue_height_um: 3.0
+  # Smallest one-sigma scatter assumed for one reference point, um. The PPM value.
+  min_prediction_error_um: 1.0
+  # How much slides tilt here: the usual (one-sigma) tilt along each stage axis, um/mm. The
+  # reference points narrow it down per direction as far as they can. Measured 3.1 RMS per axis
+  # (worst axis 3.6, steepest slide 6.3) over 16 regions in server logs 2026-10 to 2026-12;
+  # several of them are the same slide scanned again.
+  slide_tilt_um_per_mm: 3.5
 
 autofocus_settings:
 - objective: LCPS_OBJECTIVE_20X_POL_001
