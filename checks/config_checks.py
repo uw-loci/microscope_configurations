@@ -93,6 +93,7 @@ KNOWN_TOP_LEVEL = {
     "macro",
     "scanner_settings",
     "scanner_info",
+    "saturation",
 }
 
 #: Immersion media the objective change knows.
@@ -197,6 +198,8 @@ def check_structure(repo: Path, name: str, report: Report) -> Optional[dict]:
             if fnmatch.fnmatchcase(path, pattern):
                 report.warn(name, f"'{path}' is never read: {why}")
                 break
+
+    check_saturation_block(name, config, report)
 
     id_obj = merged_section(config, resources, "id_objective_lens")
     id_det = merged_section(config, resources, "id_detector")
@@ -424,6 +427,37 @@ def check_objective_change(repo: Path, name: str, config: dict, report: Report) 
             name,
             "objective change refuses until these are measured and set: " + "; ".join(owed),
         )
+
+
+#: The fractions of full scale the server's saturation checks read.
+SATURATION_FRACTIONS = ("near_full_scale_fraction", "autofocus_channel_fraction")
+
+
+def check_saturation_block(name: str, config: dict, report: Report) -> None:
+    """The ``saturation`` fractions are numbers in (0, 1]; a missing one is a warning.
+
+    The server skips the checks that need a missing fraction, so absence is not an error.
+    """
+    section = config.get("saturation")
+    if section is None:
+        report.warn(name, "no 'saturation' block: the server skips its saturation checks")
+        return
+    if not isinstance(section, dict):
+        report.error(name, "'saturation' is not a mapping")
+        return
+    for key in SATURATION_FRACTIONS:
+        value = section.get(key)
+        if value is None:
+            report.warn(name, f"saturation.{key} is not set: the checks that use it are skipped")
+        elif isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value <= 1:
+            report.error(
+                name,
+                f"saturation.{key} is {value!r}: it is a fraction of the camera's full scale, "
+                "above 0 and at most 1",
+            )
+    for key in section:
+        if key not in SATURATION_FRACTIONS:
+            report.warn(name, f"saturation.{key} is not read by the server")
 
 
 # ---------------------------------------------------------------- check 2

@@ -3,6 +3,14 @@
 # Imaging conditions (exposure, gain, etc.) are in imageprocessing_CAMM.yml
 # Autofocus settings are in autofocus_CAMM.yml
 
+# Saturation checks: fractions of the camera's real full scale (2**bits - 1, from the
+# camera's bit depth; never from the image type). Not measured on this scope: they are the
+# limits the code applied to 8-bit images until 2026-12 (250/255 = 0.98 and 245/255 = 0.96).
+# Without this block the saturation checks are skipped and the server log says so.
+saturation:
+  near_full_scale_fraction: 0.98    # tile, background and calibration warnings; streaming AF pre-flight
+  autofocus_channel_fraction: 0.96  # a channel whose mean is above this is not used for autofocus scoring
+
 microscope:
   name: 'CAMM'
   type: 'Multimodal'

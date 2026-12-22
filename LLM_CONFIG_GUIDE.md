@@ -483,6 +483,21 @@ hardware:
 
 `objective_swap_sequences` (the old per-group step lists) is no longer read.
 
+### Saturation checks (`saturation`)
+
+```yaml
+saturation:
+  near_full_scale_fraction: 0.98    # tile, background and calibration warnings; streaming AF pre-flight
+  autofocus_channel_fraction: 0.96  # a channel whose mean is above this is not used for autofocus scoring
+```
+
+Top-level block. Both values are fractions of the camera's real full scale, which the server
+works out from the camera's bit depth (4095 for a 12-bit camera, even in 16-bit pixels; 255 for
+8-bit images); it is never taken from the image type or guessed from pixel values. The values
+above are not measurements: they are the limits the code applied to 8-bit images until
+December 2026. A scope without the block, or without one of the two keys, still acquires; the
+checks that need the missing value are skipped and the server log says which.
+
 ### Streaming-autofocus speed (`stage.streaming_af`, schema v3)
 
 Streaming AF drives the focus stage at a slow velocity while streaming

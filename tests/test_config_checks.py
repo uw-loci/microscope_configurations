@@ -327,3 +327,20 @@ def test_old_objective_swap_sequences_are_reported_as_unread(repo):
         fh.write("objective_swap_sequences: {}\n")
     report = config_checks.run(repo)
     assert any("objective_swap_sequences" in f.message for f in report.findings), report.findings
+
+
+def test_a_saturation_fraction_outside_zero_to_one_is_caught(repo):
+    edit(repo / "config_PPM.yml", "  near_full_scale_fraction: 0.98", "  near_full_scale_fraction: 98")
+    found = errors(repo)
+    assert any("saturation.near_full_scale_fraction is 98" in e for e in found), found
+
+
+def test_a_missing_saturation_block_is_a_warning_not_an_error(repo):
+    path = repo / "config_PPM.yml"
+    text = path.read_text(encoding="utf-8")
+    start = text.index("saturation:\n")
+    end = text.index("microscope:", start)
+    path.write_text(text[:start] + text[end:], encoding="utf-8")
+    report = config_checks.run(repo)
+    assert not [f for f in report.errors if f.file == "config_PPM.yml"]
+    assert any("no 'saturation' block" in str(f) for f in report.findings)
