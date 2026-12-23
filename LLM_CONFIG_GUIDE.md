@@ -486,7 +486,11 @@ hardware:
   retracted and the user refocuses.
 - After a completed change the server's `objective_in_use` and QPSC's selected
   objective name the new objective, and QPSC lists what is configured for it
-  (pixel size, autofocus, exposures) and what is not. The camera pixel size comes from Micro-Manager, so the
+  (pixel size, autofocus, exposures) and what is not. The server applies the
+  acquisition profile of the active modality for the new objective (lamp,
+  `mm_setup_presets`, camera) but never its `mode_positions` and never a preset
+  whose Micro-Manager settings would turn the `obj_slider` device; with no
+  matching profile nothing is applied and the lamp stays as it was. The camera pixel size comes from Micro-Manager, so the
   Micro-Manager pixel-size presets must follow the turret.
 
 `objective_swap_sequences` (the old per-group step lists) is no longer read.
