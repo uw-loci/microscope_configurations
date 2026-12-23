@@ -282,6 +282,9 @@ def test_ows3_lists_the_objective_change_values_still_owed(repo):
     owed = [f for f in report.findings if f.file == OWS3 and "objective change" in f.message]
     assert owed and all(f.level == "warning" for f in owed), report.findings
     assert any("objective_change_z_um" in f.message for f in owed)
+    # A missing retract Z does not refuse: the change waits for the user and does not move Z.
+    retract = [f for f in owed if "objective_change_z_um" in f.message]
+    assert all("does not move Z" in f.message and "refuses" not in f.message for f in retract)
 
 
 def test_two_objectives_on_one_turret_label_are_caught(repo):

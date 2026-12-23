@@ -231,10 +231,10 @@ mode_positions:
 # stage.focus.objective_change_z_um, turns the turret, then returns Z by the
 # objectives' focus_offset_um or stays retracted. It does not move the F stage:
 # mode_positions (z, f) are applied when a profile is applied. Not measured on
-# CAMM yet, so these are absent and the change refuses, naming each one:
-#   stage.focus.retract_sign, stage.focus.objective_change_z_um,
-#   hardware.objectives[].immersion (air, water or oil),
-#   hardware.objectives[].focus_offset_um (optional).
+# CAMM yet, so these are absent. A missing immersion (air, water or oil) refuses
+# the change, naming it; without stage.focus.retract_sign or
+# stage.focus.objective_change_z_um the user clears the objectives by hand and
+# confirms, and Z is not moved; hardware.objectives[].focus_offset_um is optional.
 # See LLM_CONFIG_GUIDE.md, "Motorized objective change".
 
 # ========== XY OFFSETS BETWEEN MODALITIES ==========

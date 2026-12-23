@@ -615,7 +615,9 @@ slide_size_um:
 
 # Optional: motorized objective change (QPSC's Change Objective... dialog). The
 # change retracts Z, turns the turret, then returns Z or stays retracted. Every value
-# below is measured on the rig; a missing one refuses the change and nothing moves.
+# below is measured on the rig. A missing obj_slider, turret_label or immersion refuses
+# the change; without objective_change_z_um nothing moves until the user clears the
+# objectives by hand and confirms, and Z is then not moved.
 # See LLM_CONFIG_GUIDE.md, "Motorized objective change".
 #
 # obj_slider: ['Nosepiece', 'Label']  # [Micro-Manager device, property] that turns the turret

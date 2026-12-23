@@ -438,8 +438,11 @@ Re-measure when that warning appears.
 QPSC's **Change Objective...** dialog (and the server's `OBJSWAP` command) changes
 the objective on a motorized turret in a fixed order: retract Z, turn the turret,
 then return Z to focus or stay retracted. Every value it uses is measured on the
-rig. A missing or invalid one refuses the change, the message names the key, and
-nothing moves. There are no defaults.
+rig; there are no defaults. A missing or invalid `obj_slider`, `turret_label` or
+`immersion` refuses the change: the message names the key and nothing moves. A
+missing safe retract Z does not refuse it (see `objective_change_z_um` below).
+A Micro-Manager preset (`mm_preset`) whose settings turn the `obj_slider` device
+follows the same rules when it is chosen in QPSC.
 
 ```yaml
 obj_slider: [Nosepiece, Label]          # Micro-Manager device and property that turn the turret
@@ -465,7 +468,11 @@ hardware:
 - **`objective_change_z_um`**: a Z where every objective clears a slide while
   the turret turns. It must lie inside `stage.limits.z_um`. The change moves Z
   there only in the `retract_sign` direction: when Z is already further
-  retracted, it does not move.
+  retracted, it does not move. Without it (or outside the limits, or with no
+  `z_stage` or `retract_sign`) nothing moves until the user has lowered or
+  raised the stage or objective by hand so every objective clears the slide and
+  confirmed in QPSC ("Clear - Turn the Turret"); the turret then turns, Z is not
+  moved and no focus offsets are applied. A script or workflow is refused.
 - **`immersion`**: an immersion change (air, water and oil, in any direction),
   or a turret position that holds no configured objective, stops after the
   retract. QPSC asks the user to add or clean the medium and continues only when
@@ -477,8 +484,9 @@ hardware:
   old offset). This assumes the sample was in focus before the change. When
   either objective has no offset, or that Z is outside the limits, Z stays
   retracted and the user refocuses.
-- After a change the server's `objective_in_use` and QPSC's selected objective
-  name the new objective. The camera pixel size comes from Micro-Manager, so the
+- After a completed change the server's `objective_in_use` and QPSC's selected
+  objective name the new objective, and QPSC lists what is configured for it
+  (pixel size, autofocus, exposures) and what is not. The camera pixel size comes from Micro-Manager, so the
   Micro-Manager pixel-size presets must follow the turret.
 
 `objective_swap_sequences` (the old per-group step lists) is no longer read.

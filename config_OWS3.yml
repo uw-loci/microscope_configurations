@@ -456,9 +456,10 @@ modalities:
         value: 30
 # Motorized objective change (QPSC: Change Objective...). The Nosepiece device and its
 # Label property are from mm_device_properties_OWS3_20260428.txt (labels 2- .. 6-, Open Hole).
-# NOT measured yet, so absent, and the change refuses naming each: every objective's
-# turret_label and immersion (air, water or oil), optional focus_offset_um, and
-# stage.focus.objective_change_z_um. See LLM_CONFIG_GUIDE.md, "Motorized objective change".
+# NOT measured yet, so absent: every objective's turret_label and immersion (air, water or
+# oil; the change refuses, naming each), optional focus_offset_um, and
+# stage.focus.objective_change_z_um (without it QPSC asks the user to clear the objectives
+# by hand and does not move Z). See LLM_CONFIG_GUIDE.md, "Motorized objective change".
 obj_slider:
 - Nosepiece
 - Label

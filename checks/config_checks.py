@@ -413,11 +413,18 @@ def check_objective_change(repo: Path, name: str, config: dict, report: Report) 
                             f"objective '{oid}' turret_label '{label}' is not a {device}.{prop} value "
                             f"({', '.join(allowed)})",
                         )
-    owed = []
+    no_retract = []
     if focus.get("retract_sign") not in ("positive", "negative"):
-        owed.append("stage.focus.retract_sign")
+        no_retract.append("stage.focus.retract_sign")
     if retract_z is None:
-        owed.append("stage.focus.objective_change_z_um")
+        no_retract.append("stage.focus.objective_change_z_um")
+    if no_retract:
+        report.warn(
+            name,
+            "objective change has no safe retract Z (" + ", ".join(no_retract) + "): it waits for "
+            "the user to clear the objectives by hand and does not move Z",
+        )
+    owed = []
     for o in objs:
         missing = [k for k in ("turret_label", "immersion") if o.get(k) in (None, "")]
         if missing:
