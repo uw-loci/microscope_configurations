@@ -391,6 +391,16 @@ def check_objective_change(repo: Path, name: str, config: dict, report: Report) 
                 f"stage.focus.objective_change_z_um {z} is outside stage.limits.z_um "
                 f"[{min(low, high)}, {max(low, high)}]",
             )
+    raw_tol = focus.get("objective_change_z_tolerance_um")
+    if raw_tol is not None:
+        tol = _num(raw_tol)
+        if tol is None or tol != tol or tol < 0:
+            report.error(
+                name,
+                f"stage.focus.objective_change_z_tolerance_um {raw_tol!r} is not a non-negative number "
+                "(the drive's largest readback difference at the retract Z, measured at the rig; the "
+                "change compares Z exactly until it is valid)",
+            )
     if slider is None:
         return
     if not (isinstance(slider, list) and len(slider) == 2 and all(isinstance(x, str) for x in slider)):

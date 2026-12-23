@@ -625,6 +625,7 @@ slide_size_um:
 #   focus:
 #     retract_sign: negative          # already required for autofocus
 #     objective_change_z_um: 0        # Z to retract to before the turret turns (measured)
+#     objective_change_z_tolerance_um: 0  # optional: largest readback difference at that Z (measured)
 # hardware:
 #   objectives:
 #     - id: 'LOCI_OBJECTIVE_001'

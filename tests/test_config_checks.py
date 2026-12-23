@@ -347,3 +347,24 @@ def test_a_missing_saturation_block_is_a_warning_not_an_error(repo):
     report = config_checks.run(repo)
     assert not [f for f in report.errors if f.file == "config_PPM.yml"]
     assert any("no 'saturation' block" in str(f) for f in report.findings)
+
+
+def test_an_invalid_retract_tolerance_is_caught(repo):
+    label_ows3(repo, {"0.5NA_AIR_10x": "2-"})
+    edit(
+        repo / OWS3,
+        "    objective_change_z_um: 100.0\n",
+        "    objective_change_z_um: 100.0\n    objective_change_z_tolerance_um: -0.5\n",
+    )
+    found = errors(repo)
+    assert any("objective_change_z_tolerance_um" in e for e in found), found
+
+
+def test_a_valid_retract_tolerance_passes(repo):
+    label_ows3(repo, {"0.5NA_AIR_10x": "2-"})
+    edit(
+        repo / OWS3,
+        "    objective_change_z_um: 100.0\n",
+        "    objective_change_z_um: 100.0\n    objective_change_z_tolerance_um: 0.5\n",
+    )
+    assert errors(repo) == []

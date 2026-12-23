@@ -451,6 +451,7 @@ stage:
   focus:
     retract_sign: negative              # see "Retracted safe Z" above
     objective_change_z_um: <measured>   # Z to retract to before the turret turns
+    objective_change_z_tolerance_um: <measured>  # optional: largest readback difference at that Z
   limits:
     z_um: {low: 0, high: 2800}
 hardware:
@@ -469,8 +470,8 @@ hardware:
   the turret turns. It must lie inside `stage.limits.z_um`. The change moves Z
   there only in the `retract_sign` direction: when Z is already further
   retracted, it does not move. Z is read back afterwards, and the turret turns
-  only when it reads at or beyond the retract Z on the retract side (no
-  tolerance key exists, so the comparison is exact). Without it (or outside the
+  only when it reads at or beyond the retract Z on the retract side, or short
+  of it by no more than `objective_change_z_tolerance_um` (below). Without it (or outside the
   limits, or with no `z_stage` or `retract_sign`) nothing moves until the user
   has moved the focus by hand, away from the sample, so every objective clears
   the slide, and confirmed in QPSC ("Clear - Turn the Turret"); the dialog says
@@ -478,6 +479,14 @@ hardware:
   moves the objective away from the sample"), or that it is not configured. The
   turret then turns, Z is not moved and no focus offsets are applied. A script
   or workflow is refused.
+- **`objective_change_z_tolerance_um`** (optional, no default): how far short
+  of the retract Z the drive may read back and still count as retracted. A real
+  drive settles a little either side of its target. Measure it from the drive's
+  own readback at the rig: move to the retract Z several times (from above and
+  from below) and note the largest difference between the target and the reading.
+  It has to be small against the clearance left at the retract Z. Without it Z is
+  compared exactly, and a stop names this key; an invalid or negative value is
+  reported and Z is compared exactly.
 - **`immersion`**: an immersion change (air, water and oil, in any direction),
   or a turret position that holds no configured objective, stops after the
   retract. QPSC asks the user to add or clean the medium and continues only when
