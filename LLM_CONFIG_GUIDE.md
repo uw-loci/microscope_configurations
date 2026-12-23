@@ -468,11 +468,16 @@ hardware:
 - **`objective_change_z_um`**: a Z where every objective clears a slide while
   the turret turns. It must lie inside `stage.limits.z_um`. The change moves Z
   there only in the `retract_sign` direction: when Z is already further
-  retracted, it does not move. Without it (or outside the limits, or with no
-  `z_stage` or `retract_sign`) nothing moves until the user has lowered or
-  raised the stage or objective by hand so every objective clears the slide and
-  confirmed in QPSC ("Clear - Turn the Turret"); the turret then turns, Z is not
-  moved and no focus offsets are applied. A script or workflow is refused.
+  retracted, it does not move. Z is read back afterwards, and the turret turns
+  only when it reads at or beyond the retract Z on the retract side (no
+  tolerance key exists, so the comparison is exact). Without it (or outside the
+  limits, or with no `z_stage` or `retract_sign`) nothing moves until the user
+  has moved the focus by hand, away from the sample, so every objective clears
+  the slide, and confirmed in QPSC ("Clear - Turn the Turret"); the dialog says
+  which way that is in Z from `retract_sign` ("On this microscope, a lower Z
+  moves the objective away from the sample"), or that it is not configured. The
+  turret then turns, Z is not moved and no focus offsets are applied. A script
+  or workflow is refused.
 - **`immersion`**: an immersion change (air, water and oil, in any direction),
   or a turret position that holds no configured objective, stops after the
   retract. QPSC asks the user to add or clean the medium and continues only when
